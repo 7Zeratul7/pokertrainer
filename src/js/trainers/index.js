@@ -14,7 +14,7 @@ import {
   matchupEquityDrill, rangeEquityDrill, chartBoundaryDrill,
 } from './preflop.js';
 import {
-  cbetDrill, mdfDrill, bluffMathDrill, balanceDrill, bluffCatchDrill, rangeReadDrill, sprDrill,
+  cbetDrill, textureDrill, mdfDrill, bluffMathDrill, balanceDrill, bluffCatchDrill, rangeReadDrill, sprDrill,
 } from './postflop.js';
 import {
   exploitDrill, icmDrill, bankrollDrill, varianceDrill, rakeDrill,
@@ -31,7 +31,7 @@ const GENERATORS = {
   preflop: [openingDrill, facingRaiseDrill, handStrengthDrill, matchupEquityDrill, rangeEquityDrill,
     chartBoundaryDrill],
   position: [positionDrill, blindDefenceDrill],
-  cbet: [cbetDrill],
+  cbet: [cbetDrill, textureDrill],
   mdf: [mdfDrill],
   bluffing: [bluffMathDrill, balanceDrill],
   spr: [sprDrill],

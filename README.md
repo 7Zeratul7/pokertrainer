@@ -52,6 +52,15 @@ The last five are the Gulf's: they open once the river is won (see below).
 drill says you have 34.7% equity, that number came from the same evaluator that
 settles the pot at showdown. The explanations cannot drift away from the math.
 
+**Read the flop before your hand.** Continuation Betting also asks about the
+board alone, with no hole cards dealt: is this flop dry, in between or wet, and
+whose flop is it, the preflop raiser's or the big blind's? It is graded on the
+same texture reading the c-bet questions and the coach use, and the answer
+names what made the board wet or dry: the suits, how close the cards sit, and
+whether anything above a jack is on it. Whose-flop questions are only asked on
+the clear boards (an unpaired ace- or king-high flop with nothing connected, or
+a low connected one), so the answer is never a coin toss.
+
 ### 🃏 A real table
 
 Six seats, three variants, and a full betting engine — blinds and antes,
@@ -212,6 +221,11 @@ Six profiles, each statistically distinct and each beatable a different way:
 
 Learning to *name* the player type in front of you is most of what separates a
 winning player from a losing one, so the trainer makes that explicit.
+Each one's portrait carries the style too, readable at the size of a seat
+plate: Rocky buttoned up to the chin under a flat cap, Tessa in a waistcoat and
+tie, Leo with shades pushed up and a chain at an open collar, Stan with a chip
+tucked in his straw hat, Max behind tinted glasses with a gold tooth, and Nova
+in a visor, dark glasses and headphones round the neck.
 
 ### 🛶 The Long River
 

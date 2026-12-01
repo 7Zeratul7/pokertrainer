@@ -591,21 +591,43 @@ const PEOPLE = {
       + '<path d="M44 52q-1.5 1 0 2M56 52q1.5 1 0 2" stroke="#a97a52" stroke-width=".9" fill="none"/>',
   },
 
-  /* ---- the regulars, keyed by the style they play ---- */
+  /* ---- the regulars, keyed by the style they play ----
+   * Each carries its style in one thing you can see at a seat plate: the
+   * rock buttoned up to the chin under a flat cap, the TAG in a waistcoat and
+   * tie, the LAG's shades pushed up and shirt open at the neck, the station's
+   * straw hat with a chip in the band, the maniac's tinted glasses and gold
+   * tooth, the pro's visor, dark glasses and headphones round the neck. */
   rock: {
     skin: SKIN.tan,
     ground: '#4c4f55',
-    body: shoulders('#5b5f66') + '<path d="M42 69Q50 76 58 69" stroke="#474a50" stroke-width="3" fill="none"/>',
+    body: shoulders('#4f535a')
+      + '<path d="M40 70L45 100M60 70L55 100" stroke="#3d4046" stroke-width="2"/>'
+      + '<circle cx="47.5" cy="88" r="1.5" fill="#2e3035"/><circle cx="52.5" cy="96" r="1.5" fill="#2e3035"/>'
+      // a roll neck right up to the jaw: nothing gets in
+      + '<path d="M40.5 61Q50 66.5 59.5 61V72Q50 78 40.5 72Z" fill="#8c8f94"/>'
+      + '<path d="M43 63.5v9.5M46.5 64.8v10M50 65.2v10.5M53.5 64.8v10M57 63.5v9.5" stroke="#74777c" stroke-width="1"/>',
     face: { mouth: 'flat', eyes: 'narrow', brow: '#3a2a20' },
-    front: '<path d="M39 40.6q4.5-3 8.5 0M52.5 40.6q4-3 8.5 0" stroke="#3a2a20" stroke-width="3" fill="none" stroke-linecap="round"/>'
-      + '<path d="M36 34q14-10 28 0" stroke="#fff" stroke-width="2" opacity=".2" fill="none"/>',
+    front: '<path d="M36 53q14 15 28 0q-1 10-14 11q-13-1-14-11z" fill="#3a2a20" opacity=".2"/>'
+      + '<path d="M39 40.6q4.5-3 8.5 0M52.5 40.6q4-3 8.5 0" stroke="#3a2a20" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      // the flat cap, pulled down low
+      + '<path d="M32.5 38.5C31 26 43 22 52 22.5C63 23 69.5 30 68.5 38.5Z" fill="#6a6d72"/>'
+      + '<path d="M33 38C43 34.5 59 34.5 71 38.5C67 42.5 52 41.5 40 40.5Z" fill="#55585d"/>'
+      + '<path d="M35 31q15-6 31 0M38 26.5q12-3.5 24 0" stroke="#5d6065" stroke-width="1" fill="none"/>'
+      + '<circle cx="51" cy="23.2" r="1.6" fill="#55585d"/>',
   },
   tag: {
     skin: SKIN.fair,
     ground: '#3c5a52',
     back: '<path d="M31 58C27 26 73 26 69 58Z" fill="#1c1a1f"/>',
-    body: shoulders('#2f5d4e') + '<path d="M44 69L50 78L56 69Z" fill="#f1ece0"/>',
-    hair: '<path d="M33.5 46C33 29 67 29 66.5 46C60 40 58 33 49 33.5C44 36 38 39 33.5 46Z" fill="#1c1a1f"/>',
+    body: shoulders('#26292f')
+      + '<path d="M42 69L50 83L58 69Z" fill="#f1ece0"/>'
+      // the waistcoat, buttoned, and a tie straight down the middle
+      + '<path d="M42 69L50 84V101H37L35 77Z" fill="#2f5d4e"/><path d="M58 69L50 84V101H63L65 77Z" fill="#2a5446"/>'
+      + '<circle cx="50" cy="89" r="1.2" fill="#d9b44a"/><circle cx="50" cy="95" r="1.2" fill="#d9b44a"/>'
+      + '<path d="M48.4 70.5h3.2l-.4 3h-2.4z" fill="#7a2230"/><path d="M48.8 73.5h2.4l1.4 9-2.6 2.6-2.6-2.6z" fill="#8e2a38"/>'
+      + '<path d="M24 82l7-3.4.8 3.6z" fill="#f1ece0"/>',
+    hair: '<path d="M33.5 46C33 29 67 29 66.5 46C60 40 58 33 49 33.5C44 36 38 39 33.5 46Z" fill="#1c1a1f"/>'
+      + '<path d="M51 34.5q8 .5 12 6" stroke="#fff" stroke-width="1.1" opacity=".22" fill="none"/>',
     face: { mouth: 'smirk', brow: '#1c1a1f' },
     front: '',
   },
@@ -613,22 +635,39 @@ const PEOPLE = {
     skin: SKIN.brown,
     ground: '#5e4032',
     body: shoulders('#3a3f4a')
-      + '<path d="M40 70C44 78 56 78 60 70L62 74C56 84 44 84 38 74Z" fill="#b23a3a"/>'
-      + '<path d="M56 80l4 14-6-2z" fill="#9c2f2f"/>',
-    hair: '<g fill="#3b2519"><circle cx="37" cy="36" r="6"/><circle cx="44" cy="30" r="6.5"/><circle cx="52" cy="28" r="6.5"/><circle cx="60" cy="31" r="6"/><circle cx="64.5" cy="38" r="5"/><circle cx="35" cy="42" r="4"/></g>',
+      // shirt open at the neck, a gold chain in it
+      + '<path d="M41 69L50 86L59 69Z" fill="#a8704c"/>'
+      + '<path d="M41 69L44 66L50 80L56 66L59 69L50 88Z" fill="#b23a3a"/>'
+      + '<path d="M44.5 71q5.5 9 11 0" stroke="#e2bd4f" stroke-width="1.2" fill="none"/>'
+      + '<circle cx="50" cy="76.8" r="1.4" fill="#e2bd4f"/>'
+      + '<path d="M40 70L46 100M60 70L54 100" stroke="#2c3039" stroke-width="2"/>',
+    hair: '<g fill="#3b2519"><circle cx="37" cy="36" r="6"/><circle cx="44" cy="30" r="6.5"/><circle cx="52" cy="28" r="6.5"/><circle cx="60" cy="31" r="6"/><circle cx="64.5" cy="38" r="5"/><circle cx="35" cy="42" r="4"/></g>'
+      + '<g fill="#4a3022"><circle cx="42" cy="29" r="2"/><circle cx="55" cy="27" r="2"/><circle cx="62" cy="34" r="1.8"/></g>',
     face: { mouth: 'grin', brow: '#3b2519' },
-    front: '',
+    // shades pushed up into the curls, a hoop in one ear
+    front: '<path d="M37.5 34.5h11l-1 4q-4.5 2-9 0zM51.5 34.5h11l-1 4q-4.5 2-9 0z" fill="#1d1d24"/>'
+      + '<path d="M48.5 35.3h3M37.5 35l-3 2M62.5 35l3 2" stroke="#d9b44a" stroke-width="1"/>'
+      + '<path d="M39.5 35.6l3 1.8M53.5 35.6l3 1.8" stroke="#fff" stroke-width=".8" opacity=".35"/>'
+      + '<circle cx="34" cy="53" r="1.6" fill="none" stroke="#e2bd4f" stroke-width="1"/>',
   },
   station: {
     skin: SKIN.fair,
     ground: '#5c6a48',
     body: shoulders('#6b8fb0')
-      + '<path d="M22 84h56M18 92h64M36 72v28M50 76v24M64 72v28" stroke="#58799a" stroke-width="1.4"/>',
+      + '<path d="M22 84h56M18 92h64M36 72v28M50 76v24M64 72v28" stroke="#58799a" stroke-width="1.4"/>'
+      + '<path d="M22 79h56" stroke="#8fb0cc" stroke-width="1"/>'
+      // braces, and a red kerchief knotted at the throat
+      + '<path d="M33 75L37 101M67 75L63 101" stroke="#7a2f2f" stroke-width="3.2"/>'
+      + '<path d="M42 68Q50 74 58 68L56 73Q50 77 44 73Z" fill="#b8443a"/><path d="M48 73l2 6 2-6z" fill="#9c3830"/>',
     face: { mouth: 'smile', eyes: 'wide', brow: '#8a6a45' },
     front: '<ellipse cx="42" cy="53" rx="3" ry="2" fill="#e08a7a" opacity=".45"/><ellipse cx="58" cy="53" rx="3" ry="2" fill="#e08a7a" opacity=".45"/>'
       + '<ellipse cx="50" cy="33" rx="27" ry="5.5" fill="#caa35a"/>'
       + '<path d="M36.5 33V23.5Q50 20.5 63.5 23.5V33Z" fill="#d8b56a"/>'
+      + '<path d="M38 31l3-7M44 31l2-8M50 31v-8.5M56 31l-2-8M62 31l-3-7" stroke="#c19a50" stroke-width=".8" opacity=".7"/>'
       + '<path d="M36.5 28.5h27v3.5h-27z" fill="#7a2f2f"/>'
+      // a chip tucked in the band: he will put it in, whatever you bet
+      + '<circle cx="57" cy="27.5" r="3.6" fill="#2e6fb0"/><circle cx="57" cy="27.5" r="3.6" fill="none" stroke="#f1ece0" stroke-width="1.1" stroke-dasharray="1.5 1.3"/>'
+      + '<circle cx="57" cy="27.5" r="1.6" fill="#3f82c4"/>'
       + '<path d="M28 33.5q22 3 44 0" stroke="#b08a45" stroke-width="1" fill="none"/>',
   },
   maniac: {
@@ -636,19 +675,38 @@ const PEOPLE = {
     ground: '#6a3a2e',
     body: shoulders('#c0392b')
       + '<path d="M26 76v24M36 71v29M64 71v29M74 76v24" stroke="#f2d16b" stroke-width="3"/>'
-      + '<path d="M44 69L50 77L56 69Z" fill="#f1ece0"/>',
-    hair: '<path d="M32 44L28 30L37 34L37 21L45 29L50 16L55 29L63 20L63 34L72 29L68 44C64 34 56 31 50 31S36 34 32 44Z" fill="#d9822b"/>',
+      + '<path d="M44 69L50 77L56 69Z" fill="#f1ece0"/>'
+      + '<path d="M47 71l3 3 3-3-3-2z" fill="#2a1d16"/>',
+    hair: '<path d="M32 44L28 30L37 34L37 21L45 29L50 16L55 29L63 20L63 34L72 29L68 44C64 34 56 31 50 31S36 34 32 44Z" fill="#d9822b"/>'
+      + '<path d="M37 33l1-8M50 28l0-8M62 33l0-8" stroke="#f0a448" stroke-width="1.2" opacity=".8"/>',
     face: { mouth: 'grin', eyes: 'wide', brow: '#b8651f' },
-    front: '',
+    // round tinted glasses and a gold tooth in the grin
+    front: '<circle cx="43.5" cy="46" r="4.8" fill="#e8a33a" fill-opacity=".5" stroke="#f2d16b" stroke-width="1.3"/>'
+      + '<circle cx="56.5" cy="46" r="4.8" fill="#e8a33a" fill-opacity=".5" stroke="#f2d16b" stroke-width="1.3"/>'
+      + '<path d="M48.3 45.5q1.7-1.2 3.4 0M38.7 45l-4.4-1.5M61.3 45l4.4-1.5" stroke="#f2d16b" stroke-width="1.1" fill="none"/>'
+      + '<path d="M41.5 44l2.5-1.6M54.5 44l2.5-1.6" stroke="#fff" stroke-width=".8" opacity=".6"/>'
+      + '<rect x="51.2" y="55.6" width="2.2" height="1.8" fill="#f2d16b"/>',
   },
   pro: {
     skin: SKIN.brown,
     ground: '#2f4a44',
-    back: '<ellipse cx="66" cy="44" rx="5" ry="9" fill="#1e1a1c"/>',
-    body: shoulders('#23262e') + '<path d="M44 69L50 76L56 69Z" fill="#d9d4c8"/>',
+    // the hood down round the shoulders
+    back: '<path d="M27 74C24 58 76 58 73 74Q50 66 27 74Z" fill="#1b1d23"/>',
+    body: shoulders('#23262e')
+      + '<path d="M38 70Q50 79 62 70" stroke="#1b1d23" stroke-width="3" fill="none"/>'
+      + '<path d="M46 75v13M54 75v13" stroke="#d9d4c8" stroke-width="1.1"/><circle cx="46" cy="88.5" r="1" fill="#d9d4c8"/><circle cx="54" cy="88.5" r="1" fill="#d9d4c8"/>'
+      + '<path d="M36 92h28v8H36z" fill="#1d2026"/>'
+      // headphones resting round the neck
+      + '<path d="M37 64q13 10 26 0" stroke="#15171c" stroke-width="2.6" fill="none"/>'
+      + '<rect x="32" y="60" width="7.5" height="10" rx="3.2" fill="#15171c" stroke="#2e8a5f" stroke-width="1"/>'
+      + '<rect x="60.5" y="60" width="7.5" height="10" rx="3.2" fill="#15171c" stroke="#2e8a5f" stroke-width="1"/>',
     hair: '<path d="M33.5 44C32 27 68 27 66.5 44C63 36 57 33 50 33S37 36 33.5 44Z" fill="#1e1a1c"/>',
     face: { mouth: 'flat', brow: '#1e1a1c' },
-    front: '<path d="M31 40C38 33 62 33 69 40L66 43C58 39 42 39 34 43Z" fill="#2e8a5f" opacity=".82"/>'
+    // dark glasses, and the green visor
+    front: '<path d="M38 43.5h10.5l-1 4.8q-4.2 2.2-8.5 0zM51.5 43.5H62l-1 4.8q-4.2 2.2-8.5 0z" fill="#17252b"/>'
+      + '<path d="M48.5 44.3h3M38 44l-3.5-1M62 44l3.5-1" stroke="#15171c" stroke-width="1.2"/>'
+      + '<path d="M39.8 44.6l3.2 2.4M53.3 44.6l3.2 2.4" stroke="#7fd1c0" stroke-width=".8" opacity=".6"/>'
+      + '<path d="M31 40C38 33 62 33 69 40L66 43C58 39 42 39 34 43Z" fill="#2e8a5f" opacity=".85"/>'
       + '<path d="M33 37q17-7 34 0" stroke="#1d5e40" stroke-width="1.6" fill="none"/>',
   },
 };
