@@ -126,6 +126,102 @@ export function cbetDrill(rng, difficulty = 3) {
   };
 }
 
+/** How wet a flop is, as a word: the three answers of a texture question. */
+const WET = () => t('Wet: lots of draws and strong hands');
+const MIDDLE = () => t('In between');
+const DRY = () => t('Dry: few draws, little to fear');
+
+/**
+ * The three things that make a flop wet, each scored the way describeTexture
+ * scores it, so the explanation can name exactly the ones this board has.
+ */
+function wetPoints(board, texture) {
+  const out = [];
+  out.push(texture.monotone
+    ? t('one suit three times: a flush is already possible')
+    : texture.twoTone ? t('two of a suit: flush draws are out') : t('three suits: no flush draw'));
+  out.push(texture.tags.includes('connected')
+    ? t('the cards sit close together: straight draws everywhere')
+    : t('not all three close together: fewer straight draws'));
+  out.push(texture.highCard <= 11
+    ? t('nothing above a jack: the middle cards a caller holds hit it')
+    : t('a high card on top: it hits the raiser more than the caller'));
+  return out;
+}
+
+/** Wet or dry? Only the board, read the way the coach reads it. */
+function wetOrDry(rng, difficulty) {
+  const deck = shuffle(rng, makeDeck());
+  const board = deck.slice(0, 3);
+  const texture = describeTexture(board);
+  const correct = texture.wet ? WET() : texture.dry ? DRY() : MIDDLE();
+  const { options, answer } = buildChoices(rng, correct, [DRY(), MIDDLE(), WET()], {
+    sorted: (a, b) => [DRY(), MIDDLE(), WET()].indexOf(a) - [DRY(), MIDDLE(), WET()].indexOf(b),
+  });
+  const plan = texture.wet
+    ? t('On a wet flop bet big with real hands and check your misses: too much of their range continues.')
+    : texture.dry
+      ? t('On a dry flop a small bet works with your whole range: they missed it as often as you did.')
+      : t('In between: a small bet still does most of the work, but slow down when they call.');
+  return {
+    module: 'cbet',
+    difficulty,
+    // No texture line under the board: naming its tags would give the answer away.
+    scenario: { board },
+    question: t('Before you think about your own two cards: how wet is this flop?'),
+    options,
+    answer,
+    explanation: `${t('{board}: {points}.', { board: cardsToString(board), points: wetPoints(board, texture).join('; ') })} ${plan}`,
+    xp: 10 + difficulty * 2,
+  };
+}
+
+/**
+ * Whose flop is it? The raiser opened with the big cards, the big blind
+ * called with the small connected ones. Only the clear boards are asked, so
+ * the answer is never a coin toss.
+ */
+function whoseFlop(rng, difficulty) {
+  const spot = attempt(() => {
+    const board = shuffle(rng, makeDeck()).slice(0, 3);
+    const texture = describeTexture(board);
+    if (texture.paired) return null;
+    const connected = texture.tags.includes('connected');
+    if (texture.highCard >= 13 && !connected) return { board, texture, raiser: true };
+    if (texture.highCard <= 9 && connected) return { board, texture, raiser: false };
+    return null;
+  }, 400);
+  if (!spot) return null;
+  const RAISER = t('Yours, the preflop raiser');
+  const CALLER = t('The big blind\'s, who called');
+  const { options, answer } = buildChoices(rng, spot.raiser ? RAISER : CALLER, [RAISER, CALLER], { sorted: (a, b) => (a === RAISER ? -1 : 0) - (b === RAISER ? -1 : 0) });
+  return {
+    module: 'cbet',
+    difficulty,
+    scenario: { board: spot.board },
+    question: t('You raised preflop and the big blind called. Whose flop is this: who has more strong hands here?'),
+    options,
+    answer,
+    explanation: spot.raiser
+      ? t('{board}: an ace or king on top with nothing connected. You opened with most of the big aces and kings; '
+        + 'the big blind would often have three-bet those. Your range hits this flop harder, so you can bet often and small.',
+      { board: cardsToString(spot.board) })
+      : t('{board}: low and connected. The big blind calls with the small suited and connected hands that make two pair, '
+        + 'sets and straights here, while your big cards mostly missed. Bet less often, and check more of your range.',
+      { board: cardsToString(spot.board) }),
+    xp: 12 + difficulty * 2,
+  };
+}
+
+/**
+ * Reading the flop before reading your hand: how wet it is, and whose range
+ * it hits. The continuation bet questions grade on the same reading, so this
+ * is the step before them, asked on its own.
+ */
+export function textureDrill(rng, difficulty = 3) {
+  return difficulty >= 3 && rng() < 0.5 ? whoseFlop(rng, difficulty) : wetOrDry(rng, difficulty);
+}
+
 /** Minimum defence frequency: how much you must call to stop being bluffed. */
 export function mdfDrill(rng, difficulty = 4) {
   const dealt = dealtSpot(rng, 3 + randInt(rng, 2));
