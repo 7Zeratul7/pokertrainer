@@ -14,7 +14,7 @@ import {
   matchupEquityDrill, rangeEquityDrill, chartBoundaryDrill,
 } from './preflop.js';
 import {
-  cbetDrill, textureDrill, mdfDrill, bluffMathDrill, balanceDrill, bluffCatchDrill, rangeReadDrill, sprDrill,
+  cbetDrill, textureDrill, turnCardDrill, mdfDrill, bluffMathDrill, balanceDrill, bluffCatchDrill, rangeReadDrill, sprDrill,
 } from './postflop.js';
 import {
   exploitDrill, icmDrill, bankrollDrill, varianceDrill, rakeDrill,
@@ -40,7 +40,7 @@ const GENERATORS = {
   bankroll: [bankrollDrill, varianceDrill, rakeDrill, gameSelectionDrill, winRateDrill],
   // The Gulf.
   value: [valueDrill],
-  streets: [streetsDrill],
+  streets: [streetsDrill, turnCardDrill],
   threebet: [threebetDrill],
   multiway: [multiwayDrill],
   pushfold: [shoveDrill, callShoveDrill],

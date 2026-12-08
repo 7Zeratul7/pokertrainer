@@ -26,7 +26,7 @@ import { bossFor } from '../data/characters.js';
 import { nextUp, moduleMeta, MODULE_META } from '../data/curriculum.js';
 import { boatSvg } from './riverArt.js';
 import { WORLD, stopAt, PLACES, TOWN_POINTS, worldSvg, voyage, riverFog } from './worldMap.js';
-import { gulfSvg, portAt, RIVER_MOUTH, gulfFog } from './gulfMap.js';
+import { gulfSvg, portAt, RIVER_MOUTH, gulfFog, GULF as GULF_CHART } from './gulfMap.js';
 import { settleFog } from './fog.js';
 import { portraitSvg } from './portraits.js';
 import { svgNode } from './place.js';
@@ -510,6 +510,16 @@ function riverMap(state, profile, go) {
  * go back up it. Shut until the delta is taken, but always there to look at
  * once you have seen it.
  */
+/**
+ * A point on the Gulf's chart, in the river chart's units. The two charts
+ * share a shape but not a size, and the plates and the scroller are laid out
+ * in the river's.
+ */
+const onGulf = (p) => {
+  const k = WORLD.W / GULF_CHART.W;
+  return { ...p, x: p.x * k, y: p.y * k };
+};
+
 function gulfMap(state, profile, go, showRiver) {
   const first = GULF[0].index;
   const before = chartedBefore(profile, 'gulf');
@@ -531,9 +541,14 @@ function gulfMap(state, profile, go, showRiver) {
       go('stop', { at: GULF[Number(g.dataset.port)].key });
     });
   });
-  for (const v of GULF) chart.appendChild(stopPlate(v, state, go, portAt(v.index - first)));
+  // A port is drawn larger than a river stop, so its plate hangs lower to
+  // leave the drawing whole above it.
+  for (const v of GULF) {
+    const p = onGulf(portAt(v.index - first));
+    chart.appendChild(stopPlate(v, state, go, { ...p, y: p.y + 56 }));
+  }
   chart.appendChild(el('button.map-place.place-mouth', {
-    style: { left: `${(RIVER_MOUTH.x / WORLD.W) * 100}%`, top: `${((RIVER_MOUTH.y + 20) / WORLD.H) * 100}%` },
+    style: { left: `${(RIVER_MOUTH.x / GULF_CHART.W) * 100}%`, top: `${((RIVER_MOUTH.y + 20) / GULF_CHART.H) * 100}%` },
     onclick: () => { audio.sfx('click'); showRiver(); },
     'aria-label': t('Back up the river'),
   },
@@ -748,7 +763,7 @@ function centreAt(scroller, x, y = null) {
 /** The same, for a stop. */
 function centreOn(scroller, index) {
   const venue = VENUES[index];
-  const p = venue && venue.act === 2 ? portAt(index - GULF[0].index) : stopAt(index);
+  const p = venue && venue.act === 2 ? onGulf(portAt(index - GULF[0].index)) : stopAt(index);
   centreAt(scroller, p.x, p.y);
 }
 

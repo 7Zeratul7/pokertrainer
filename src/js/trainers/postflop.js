@@ -222,6 +222,92 @@ export function textureDrill(rng, difficulty = 3) {
   return difficulty >= 3 && rng() < 0.5 ? whoseFlop(rng, difficulty) : wetOrDry(rng, difficulty);
 }
 
+/* ---- the turn card ------------------------------------------------------ */
+
+/** Can three of these ranks sit inside one straight? An ace counts low too. */
+export function straightPossible(ranks) {
+  const set = new Set(ranks);
+  if (set.has(14)) set.add(1);
+  for (let low = 1; low <= 10; low++) {
+    let n = 0;
+    for (let r = low; r < low + 5; r++) if (set.has(r)) n++;
+    if (n >= 3) return true;
+  }
+  return false;
+}
+
+/**
+ * What a turn card did to the flop, each thing it can do read on its own:
+ * a third card of a suit, a straight that was not possible before, a pair,
+ * a card above everything on the flop. None of them is a blank.
+ */
+export function readTurn(flop, turn) {
+  const flopRanks = flop.map(rankOf);
+  const suits = [0, 0, 0, 0];
+  for (const c of flop) suits[c & 3]++;
+  const r = rankOf(turn);
+  const changes = [];
+  if (suits[turn & 3] === 2) changes.push('flush');
+  if (!straightPossible(flopRanks) && straightPossible([...flopRanks, r])) changes.push('straight');
+  if (flopRanks.includes(r)) changes.push('paired');
+  if (r > Math.max(...flopRanks)) changes.push('overcard');
+  return changes;
+}
+
+const TURN_ANSWERS = {
+  flush: () => t('It brought the flush: a third card of one suit'),
+  straight: () => t('It brought a straight that was not there'),
+  paired: () => t('It paired the board'),
+  overcard: () => t('An overcard: higher than everything on the flop'),
+  blank: () => t('A blank: it changed nothing'),
+};
+const TURN_ORDER = ['flush', 'straight', 'paired', 'overcard', 'blank'];
+
+/**
+ * The turn card: what did it change? The step before deciding whether to bet
+ * again, asked on its own. Only turns that did exactly one thing are asked,
+ * so the answer is never two of the five.
+ */
+export function turnCardDrill(rng, difficulty = 4) {
+  const spot = attempt(() => {
+    const deck = shuffle(rng, makeDeck());
+    const flop = deck.slice(0, 3);
+    const flopTexture = describeTexture(flop);
+    // A flush already possible, or a paired flop, muddies what the turn did.
+    if (flopTexture.monotone || flopTexture.paired) return null;
+    const turn = deck[3];
+    const changes = readTurn(flop, turn);
+    if (changes.length > 1) return null;
+    return { flop, turn, kind: changes[0] || 'blank' };
+  }, 400);
+  if (!spot) return null;
+  const correct = TURN_ANSWERS[spot.kind]();
+  const labels = TURN_ORDER.map((k) => TURN_ANSWERS[k]());
+  const { options, answer } = buildChoices(rng, correct, labels, {
+    sorted: (a, b) => labels.indexOf(a) - labels.indexOf(b),
+  });
+  const turnStr = cardsToString([spot.turn]);
+  const why = {
+    flush: t('{turn} is the third card of its suit, so a flush draw from the flop has arrived. The caller holds those draws far more often than you do: with one pair, slow down.', { turn: turnStr }),
+    straight: t('With {turn}, three ranks fit inside one straight, so the connected hands a caller keeps have just got there. With one pair, slow down; with a straight draw of your own, it is a card to bet.', { turn: turnStr }),
+    paired: t('{turn} pairs a flop card. Few hands have just made trips, so whoever was ahead on the flop usually still is: a good card to keep betting your range.', { turn: turnStr }),
+    overcard: t('{turn} is higher than every flop card. The preflop raiser holds more of the big cards, so this is the scare card to bet again, and the one that worries their pairs.', { turn: turnStr }),
+    blank: t('{turn} adds no flush, no straight, no pair and nothing above the flop. Nothing changed: keep betting the hands you bet the flop for value, and give up the bluffs that have nothing behind them.', { turn: turnStr }),
+  }[spot.kind];
+  return {
+    module: 'streets',
+    difficulty,
+    // Board only: the question is about the card, not your hand.
+    scenario: { board: [...spot.flop, spot.turn] },
+    question: t('You bet the flop {flop} and were called. The turn is {turn}. What did that card change?',
+      { flop: cardsToString(spot.flop), turn: turnStr }),
+    options,
+    answer,
+    explanation: why,
+    xp: 14 + difficulty * 2,
+  };
+}
+
 /** Minimum defence frequency: how much you must call to stop being bluffed. */
 export function mdfDrill(rng, difficulty = 4) {
   const dealt = dealtSpot(rng, 3 + randInt(rng, 2));
