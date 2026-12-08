@@ -28,11 +28,11 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
  * (`side` 1 below, -1 above) and where a boat ties up in the water beside it.
  */
 export const PORT_POINTS = [
-  { x: 360, y: 228, side: 1, boat: [430, 318] },     // Salt Harbour
-  { x: 752, y: 226, side: 1, boat: [700, 318] },     // Lighthouse Point
-  { x: 1010, y: 470, side: 1, boat: [1010, 470] },   // The Pearl Banks: the schooner is the port
-  { x: 620, y: 700, side: 1, boat: [520, 640] },     // Hurricane Key
-  { x: 1330, y: 744, side: 1, boat: [1210, 690] },   // The Admiralty
+  { x: 360, y: 228, side: 1, boat: [520, 286] },     // Salt Harbour
+  { x: 752, y: 226, side: 1, boat: [906, 262] },     // Lighthouse Point
+  { x: 1010, y: 470, side: 1, boat: [1156, 430] },   // The Pearl Banks: moored beside the schooner
+  { x: 620, y: 700, side: 1, boat: [470, 636] },     // Hurricane Key: inside the reef
+  { x: 1330, y: 744, side: 1, boat: [1110, 680] },   // The Admiralty
 ];
 export const portAt = (i) => PORT_POINTS[Math.max(0, Math.min(PORT_POINTS.length - 1, i))];
 
@@ -58,7 +58,7 @@ export function gulfFog({ best, charted = null }) {
   return { holes, reach };
 }
 
-/** Catmull-Rom through the knots. *//** Catmull-Rom through the knots. */
+/** Catmull-Rom through the knots. */
 function smooth(knots, per = 18) {
   const out = [];
   for (let s = 0; s < knots.length - 1; s++) {
@@ -174,11 +174,70 @@ export function gulfSvg({ here, best, open, beaten, boat, fog = null }) {
   }).join('');
   const tie = here >= 0 ? PORT_POINTS[here].boat : [RIVER_MOUTH.x + 40, RIVER_MOUTH.y + 60];
 
-  const compass = '<g class="compass" transform="translate(1460 900) scale(1.5)">'
-    + '<circle class="compass-ring" r="22"/><circle class="compass-ring" r="17"/>'
-    + '<path class="compass-star" d="M0 -26L4 -4L0 0L-4 -4zM0 26L4 4L0 0L-4 4z"/>'
-    + '<path class="compass-star dim" d="M-26 0L-4 -4L0 0L-4 4zM26 0L4 -4L0 0L4 4z"/>'
-    + '<text class="compass-n" x="0" y="-30">N</text></g>';
+  // Old-chart dressing, the way the river's chart has it: a compass rose with
+  // its rhumb lines run out across the water, soundings, a scale of leagues,
+  // and something large in the open sea.
+  const ROSE = [1436, 576];
+  const rhumbs = Array.from({ length: 16 }, (_, i) => {
+    const a = (i / 16) * Math.PI * 2;
+    return `M${ROSE[0]} ${ROSE[1]}L${f1(ROSE[0] + Math.cos(a) * 1900)} ${f1(ROSE[1] + Math.sin(a) * 1900)}`;
+  }).join('');
+  const point = (a, long, wide) => {
+    const c = Math.cos(a);
+    const sn = Math.sin(a);
+    const side = (k) => `${f1(Math.cos(a + k * Math.PI / 2) * wide)} ${f1(Math.sin(a + k * Math.PI / 2) * wide)}`;
+    return `M${f1(c * long)} ${f1(sn * long)}L${side(1)}L0 0L${side(-1)}Z`;
+  };
+  const star = (from, long, wide) => Array.from({ length: 4 }, (_, i) => point(from + i * Math.PI / 2, long, wide)).join('');
+  const roseTicks = Array.from({ length: 32 }, (_, i) => {
+    const a = (i / 32) * Math.PI * 2;
+    const r0 = i % 2 ? 31 : 29;
+    return `M${f1(Math.cos(a) * r0)} ${f1(Math.sin(a) * r0)}L${f1(Math.cos(a) * 34)} ${f1(Math.sin(a) * 34)}`;
+  }).join('');
+  const compass = `<g class="compass" transform="translate(${ROSE[0]} ${ROSE[1]}) scale(1.6)">`
+    + '<circle class="compass-face" r="34"/><circle class="compass-ring" r="34"/><circle class="compass-ring" r="28"/>'
+    + `<path class="compass-ring" d="${roseTicks}"/>`
+    + `<path class="compass-star dim" d="${star(Math.PI / 8, 20, 3)}${star(-Math.PI / 8, 20, 3)}"/>`
+    + `<path class="compass-star dim" d="${star(Math.PI / 4, 26, 5)}"/>`
+    + `<path class="compass-star" d="${star(-Math.PI / 2, 40, 7)}"/>`
+    + '<circle class="compass-hub" r="3"/>'
+    + '<text class="compass-n" x="0" y="-45">N</text></g>';
+  const scale = '<g class="scale-bar" transform="translate(1380 960)">'
+    + '<path class="scale-ink" d="M0 0h160M0 -5v10M40 -4v8M80 -5v10M120 -4v8M160 -5v10"/>'
+    + '<path class="scale-fill" d="M0 -3h40v6h-40zM80 -3h40v6h-40z"/>'
+    + `<text class="scale-text" x="80" y="-12">${esc(t('Leagues').toUpperCase())}</text></g>`;
+  // Soundings in fathoms, deeper away from the land, kept off the islands,
+  // the ports and their plates.
+  const islandsAt = [[620, 732, 190, 120], [1330, 776, 230, 150], [250, 560, 60, 45], [1180, 330, 55, 45], [930, 860, 70, 50], [1520, 420, 60, 80]];
+  const clear = (x, y) => {
+    if (y < 330 && !shore.every(([sx, sy]) => Math.abs(sx - x) > 30 || y > sy + 60)) return false;
+    if (islandsAt.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1)) return false;
+    if (PORT_POINTS.some((p) => Math.abs(p.x - x) < 150 && y > p.y - 70 && y < p.y + 150)) return false;
+    if (PORT_POINTS.some((p) => Math.hypot(p.boat[0] - x, p.boat[1] - y) < 70)) return false;
+    if (Math.hypot(ROSE[0] - x, ROSE[1] - y) < 90) return false;
+    // Nor across the names lettered on the water.
+    if ([[330, 470, 300], [1000, 620, 240], [1080, 980, 220]].some(([cx, cy, half]) => Math.abs(x - cx) < half && Math.abs(y - cy) < 40)) return false;
+    return true;
+  };
+  const soundings = [];
+  for (let i = 0; soundings.length < 34 && i < 400; i++) {
+    const x = 60 + ((i * 211 + 37) % 1480);
+    const y = 300 + ((i * 127 + 53) % 640);
+    if (!clear(x, y)) continue;
+    const depth = Math.round(4 + (y - 260) / 40 + ((i * 7) % 5));
+    soundings.push(`<text class="sounding" x="${x}" y="${y}">${depth}</text>`);
+  }
+  // The shallows: paler water round every island and along the coast.
+  const shallows = [
+    island(620, 732, 150, 92, 0.12, 1.3), island(1330, 776, 222, 136, 0.1, 2.1), island(250, 560, 56, 38, 0.2, 0.4),
+    island(1180, 330, 46, 32, 0.25, 1.7), island(930, 860, 64, 40, 0.18, 2.9), island(1520, 420, 48, 70, 0.15, 0.9),
+  ];
+  const whale = '<g class="whale" transform="translate(250 856) scale(1.3)">'
+    + '<path class="whale-body" d="M-34 4C-30 -12 -6 -16 14 -10C26 -6 32 0 34 6C20 10 -10 12 -34 4Z"/>'
+    + '<path class="whale-body" d="M34 6L46 -4L44 8L48 18Z"/>'
+    + '<path class="ink" d="M-22 4q4 3 8 0"/><circle class="ink-dot" cx="-24" cy="-2" r="1.4"/>'
+    + '<path class="whale-spout" d="M-12 -14q-2 -10 -8 -16M-12 -14q0 -12 0 -18M-12 -14q2 -10 8 -16"/></g>';
+  const birds = '<path class="birds" d="M520 380q5-5 10 0q5-5 10 0M546 396q4-4 8 0q4-4 8 0M1240 260q5-5 10 0q5-5 10 0M1266 276q4-4 8 0q4-4 8 0"/>';
   const ticks = [];
   for (let x = 100; x < W; x += 100) ticks.push(`M${x} 0v8M${x} ${H}v-8`);
   for (let y = 100; y < H; y += 100) ticks.push(`M0 ${y}h8M${W} ${y}h-8`);
@@ -192,8 +251,14 @@ export function gulfSvg({ here, best, open, beaten, boat, fog = null }) {
       </radialGradient>
     </defs>
     <rect class="water" x="0" y="0" width="${W}" height="${H}"/>
+    <path class="shore-shallows" d="${line(shore.map(([x, y]) => [x, y + 10]))}"/>
+    ${shallows.map((d) => `<path class="shallows" d="${d}"/>`).join('')}
+    <path class="rhumb" d="${rhumbs}"/>
     ${[12, 28, 48].map((dy, k) => `<path class="sea-line l${k}" d="${line(shore.map(([x, y]) => [x, y + dy]))}"/>`).join('')}
     <path class="sea-waves" d="${waves}"/>
+    <g class="soundings">${soundings.join('')}</g>
+    ${whale}
+    ${birds}
     <path class="land" d="${mainland}"/>
     ${islands.map((d) => `<path class="land gulf-island" d="${d}"/>`).join('')}
     <g class="hills">${hills}</g>
@@ -211,6 +276,7 @@ export function gulfSvg({ here, best, open, beaten, boat, fog = null }) {
     ${fog ? fogLayer({ id: 'gm-fog', W, H, holes: fog.holes }) : ''}
     <g class="your-boat" transform="translate(${f1(tie[0])} ${f1(tie[1])})"><g class="bob">${yourBoat(boat)}</g></g>
     ${compass}
+    ${scale}
     <path class="border-ticks" d="${ticks.join('')}"/>
     <rect class="chart-border" x="3" y="3" width="${W - 6}" height="${H - 6}"/>
   </svg>`;

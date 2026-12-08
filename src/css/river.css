@@ -4269,6 +4269,17 @@ button.hand-pick.is-button:hover { border-color: var(--brass-lo); box-shadow: 0 
 .gulf-art .buoy { fill: var(--map-glow); stroke: var(--map-ink); stroke-width: 1; }
 .gulf-art .gulf-river { fill: none; stroke: var(--map-water); stroke-width: 34; stroke-linecap: round; }
 .gulf-art .sea-waves { fill: none; stroke: var(--map-water-2); stroke-width: 1.2; opacity: 0.5; }
+/* Old-chart dressing: shallows, rhumb lines, soundings, the rose and the whale. */
+.gulf-art .shallows { fill: var(--map-water-2); opacity: 0.22; }
+.gulf-art .shore-shallows { fill: none; stroke: var(--map-water-2); stroke-width: 46; stroke-linecap: round; opacity: 0.16; }
+.gulf-art .rhumb { fill: none; stroke: var(--map-ink-dim); stroke-width: 0.8; opacity: 0.16; }
+.gulf-art .sounding { fill: var(--map-ink-dim); font-family: var(--font-print); font-style: italic; font-size: 13px; text-anchor: middle; opacity: 0.55; }
+.gulf-art .compass-face { fill: var(--map-water); opacity: 0.85; }
+.gulf-art .compass-hub { fill: var(--map-glow); stroke: var(--map-ink); stroke-width: 0.8; }
+.gulf-art .compass-n { font-size: 14px; }
+.gulf-art .whale-body { fill: var(--map-water-2); stroke: var(--map-ink-dim); stroke-width: 1.4; stroke-linejoin: round; }
+.gulf-art .whale-spout { fill: none; stroke: var(--map-ink-dim); stroke-width: 1.4; stroke-linecap: round; }
+.gulf-art .ink-dot { fill: var(--map-ink); }
 
 /* The switch between the river and the Gulf, over the chart. */
 .chart-switch { display: inline-flex; gap: 4px; padding: 3px; margin: 0 0 var(--s-3); border-radius: 99px; background: var(--bg-card); border: 1px solid var(--border); }

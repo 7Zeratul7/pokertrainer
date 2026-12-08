@@ -61,6 +61,14 @@ whether anything above a jack is on it. Whose-flop questions are only asked on
 the clear boards (an unpaired ace- or king-high flop with nothing connected, or
 a low connected one), so the answer is never a coin toss.
 
+**What did the turn change?** Turn & River also asks about the turn card on
+its own: you bet the flop and were called, the turn comes, and the question is
+what that card did. It brought the flush, brought a straight that was not
+there, paired the board, came in over the top, or changed nothing. Only turns
+that did exactly one of those are asked, and the answer says what it means for
+betting again: slow down when the caller's draws arrive, keep going on a pair
+or a blank, fire the overcard.
+
 ### 🃏 A real table
 
 Six seats, three variants, and a full betting engine — blinds and antes,
@@ -384,6 +392,12 @@ duels and a card room to buy. The Gulf's chapters are on Delphine's shelf once
 the delta is yours, with a guided lesson and drills each — four from a bank of
 worked spots, and push or fold generated from the same shoving shares the bots
 use. The top rank now asks for every one of the seventeen chapters mastered.
+
+The chart is drawn like an old sea chart: paler shallows round the islands and
+along the coast, soundings in fathoms that deepen away from the land, a compass
+rose with its rhumb lines run out across the water, a scale of leagues and a
+whale in the open sea. Each port's plate hangs under its own drawing, and your
+boat moors beside the port rather than on top of it.
 
 ### 🏘️ Every stop is a town
 
