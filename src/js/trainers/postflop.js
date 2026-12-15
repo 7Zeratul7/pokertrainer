@@ -308,6 +308,82 @@ export function turnCardDrill(rng, difficulty = 4) {
   };
 }
 
+/* ---- the river card ----------------------------------------------------- */
+
+/**
+ * The draws a turned board leaves open, and which of them the river card
+ * completed. A flush draw is open when a suit is on the board twice and none
+ * three times; a straight draw when no three ranks yet fit in one straight
+ * but two do.
+ */
+export function readRiver(turnBoard, river) {
+  const ranks = turnBoard.map(rankOf);
+  const suits = [0, 0, 0, 0];
+  for (const c of turnBoard) suits[c & 3]++;
+  const flushOpen = Math.max(...suits) === 2;
+  const straightOpen = !straightPossible(ranks);
+  return {
+    flushOpen,
+    straightOpen,
+    flush: flushOpen && suits[river & 3] === 2,
+    straight: straightOpen && straightPossible([...ranks, rankOf(river)]),
+  };
+}
+
+const RIVER_ANSWERS = {
+  flush: () => t('The flush got there'),
+  straight: () => t('The straight got there'),
+  both: () => t('Both got there'),
+  neither: () => t('Neither: every draw missed'),
+};
+const RIVER_ORDER = ['flush', 'straight', 'both', 'neither'];
+
+/**
+ * The river card: which draws arrived? On the river a draw has either got
+ * there or missed, and that splits every range in two. Only boards where both
+ * a flush draw and a straight draw were open on the turn are asked, so all
+ * four answers are always possible. The kind is chosen first, so a rare one
+ * (both arriving at once) comes up as often as the others.
+ */
+export function riverCardDrill(rng, difficulty = 4) {
+  const want = RIVER_ORDER[randInt(rng, RIVER_ORDER.length)];
+  const spot = attempt(() => {
+    const deck = shuffle(rng, makeDeck());
+    const board = deck.slice(0, 4);
+    if (new Set(board.map(rankOf)).size < 4) return null;
+    const river = deck[4];
+    const read = readRiver(board, river);
+    if (!read.flushOpen || !read.straightOpen) return null;
+    // A straight draw that nothing completes is no draw at all.
+    if (!deck.slice(4).some((c) => straightPossible([...board.map(rankOf), rankOf(c)]))) return null;
+    const kind = read.flush && read.straight ? 'both' : read.flush ? 'flush' : read.straight ? 'straight' : 'neither';
+    return kind === want ? { board, river, kind } : null;
+  }, 3000);
+  if (!spot) return null;
+  const labels = RIVER_ORDER.map((k) => RIVER_ANSWERS[k]());
+  const { options, answer } = buildChoices(rng, RIVER_ANSWERS[spot.kind](), labels, {
+    sorted: (a, b) => labels.indexOf(a) - labels.indexOf(b),
+  });
+  const river = cardsToString([spot.river]);
+  const why = {
+    flush: t('{river} is the third card of the suit that was on the turn twice: the flush draws arrived, the straight draws missed. A big bet from the player who called along now is mostly a flush; one pair is a bluff-catcher at best.', { river }),
+    straight: t('{river} puts three ranks inside one straight: the straight draws arrived, the flush draws missed. A caller who chased now has either a straight or nothing, so their big bets are polarised.', { river }),
+    both: t('{river} completes the flush and a straight at once: the worst river there is for one pair. Almost every draw the caller had has got there; check, and fold to a big bet without a strong hand.', { river }),
+    neither: t('{river} brings no third suited card and no straight: every draw missed. Missed draws have no showdown value, so they bluff or give up. Your medium pair is good more often now, and a caller\'s sudden big bet is often a missed draw.', { river }),
+  }[spot.kind];
+  return {
+    module: 'streets',
+    difficulty,
+    scenario: { board: [...spot.board, spot.river] },
+    question: t('The turn left a flush draw and a straight draw on {board}. The river is {river}. Which draws got there?',
+      { board: cardsToString(spot.board), river }),
+    options,
+    answer,
+    explanation: why,
+    xp: 14 + difficulty * 2,
+  };
+}
+
 /** Minimum defence frequency: how much you must call to stop being bluffed. */
 export function mdfDrill(rng, difficulty = 4) {
   const dealt = dealtSpot(rng, 3 + randInt(rng, 2));

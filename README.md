@@ -69,6 +69,12 @@ that did exactly one of those are asked, and the answer says what it means for
 betting again: slow down when the caller's draws arrive, keep going on a pair
 or a blank, fire the overcard.
 
+**Which draws got there?** And about the river: the turn left a flush draw and
+a straight draw open, the river comes, and the question is which of them
+arrived: the flush, the straight, both or neither. The answer says how that
+splits the caller's range: a missed draw has no showdown value, so it bluffs
+or gives up, and a river that completes both is the worst there is for one pair.
+
 ### 🃏 A real table
 
 Six seats, three variants, and a full betting engine — blinds and antes,
@@ -256,6 +262,12 @@ a roll. Take a table (leave it with double your buy-in) and its owner hands
 over a keepsake and a purse for the next stop; your boat grows as you get
 further down the river. Bust and the house stakes you back in, and writes it
 down.
+
+Each keepsake is drawn as its own small icon on the same 24-unit grid as the
+rest of the interface: the captain's cap, the spyglass in three sections, the
+pearl in its open oyster, the cutlass with its knuckle bow, the gold nugget,
+the gator's tooth on its string, the spur and its rowel, the felling axe, the
+crystals of ore, the spread eagle, the sextant and the skull.
 
 Every owner will also play you heads-up for the table, once the city's lessons
 and hands are done: two hundred chips each, the blinds rising every eight
