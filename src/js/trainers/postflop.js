@@ -625,3 +625,85 @@ export function sprDrill(rng, difficulty = 4) {
     xp: 14 + difficulty * 3,
   };
 }
+
+/* ---- committed or not ---------------------------------------------------- */
+
+/**
+ * What you hold on the flop, as the stack-depth lesson sorts it: top pair
+ * with a good kicker, an overpair, or better (a set, or two pair with both
+ * cards). Null for anything else, and for a paired flop, which muddies it.
+ */
+export function commitHand(hero, board) {
+  const boardRanks = board.map(rankOf);
+  if (new Set(boardRanks).size < board.length) return null;
+  const [a, b] = hero.map(rankOf);
+  const top = Math.max(...boardRanks);
+  if (a === b) {
+    if (boardRanks.includes(a)) return 'strong';
+    return a > top ? 'overpair' : null;
+  }
+  const hitA = boardRanks.includes(a);
+  const hitB = boardRanks.includes(b);
+  if (hitA && hitB) return 'strong';
+  const hit = hitA ? a : hitB ? b : null;
+  const kicker = hitA ? b : a;
+  if (hit === top && kicker >= 10 && kicker !== top) return 'top';
+  return null;
+}
+
+/** The three depths the lesson names, kept clear of the edges between them. */
+const COMMIT_DEPTHS = { low: [1.5, 2, 2.5, 3], mid: [4, 4.5, 5], deep: [7, 8, 10, 12] };
+const depthOf = (ratio) => (ratio <= 3 ? 'low' : ratio >= 4 && ratio <= 5.5 ? 'mid' : ratio >= 7 ? 'deep' : null);
+
+/** Is this hand happy to play for every chip at this depth? */
+export function committed(hand, depth) {
+  if (depth === 'low') return true;
+  if (depth === 'mid') return hand !== 'top';
+  return hand === 'strong';
+}
+
+/**
+ * Stack depth put to use: the stack-to-pot ratio and your hand, and the one
+ * question the ratio is for: are you playing for all the chips? The depth and
+ * the hand are chosen first, so every pairing comes up.
+ */
+export function commitDrill(rng, difficulty = 4) {
+  const depths = Object.keys(COMMIT_DEPTHS);
+  const depth = depths[randInt(rng, depths.length)];
+  const kinds = ['top', 'overpair', 'strong'];
+  const kind = kinds[randInt(rng, kinds.length)];
+  const dealt = dealtSpot(rng, 3, (hero, board) => commitHand(hero, board) === kind);
+  if (!dealt) return null;
+  const pot = (2 + randInt(rng, 8)) * 10;
+  const choices = COMMIT_DEPTHS[depth];
+  const stack = Math.round((pot * choices[randInt(rng, choices.length)]) / 5) * 5;
+  const ratio = spr(stack, pot);
+  if (depthOf(ratio) !== depth) return null;
+  const yes = committed(kind, depth);
+  const ALL_IN = t('Play for all the chips: you are committed');
+  const SMALL = t('Keep the pot small: this hand is not enough at this depth');
+  const { options, answer } = buildChoices(rng, yes ? ALL_IN : SMALL, [ALL_IN, SMALL], {
+    sorted: (a, b) => (a === ALL_IN ? -1 : 0) - (b === ALL_IN ? -1 : 0),
+  });
+  const handName = { top: t('top pair with a good kicker'), overpair: t('an overpair'), strong: t('a set or two pair') }[kind];
+  const why = depth === 'low'
+    ? t('With an SPR of 3 or less, {hand} is committed: there is barely a pot-sized bet left behind, and folding it later would waste what is already in.', { hand: handName })
+    : depth === 'mid'
+      ? (yes
+        ? t('A medium SPR asks for an overpair or better to play a big pot, and {hand} is that. Build the pot so the chips go in by the river.', { hand: handName })
+        : t('A medium SPR asks for an overpair or better to play a big pot. Top pair is a good hand here, but not one to stack off with: bet for value and keep the pot in check.'))
+      : (yes
+        ? t('A deep SPR means one pair is just one pair, but {hand} is more than that. Build the pot: this is the hand deep stacks are for.', { hand: handName })
+        : t('A deep SPR means one pair is just one pair, and {hand} is one pair. Keep the pot small unless you improve: the hands that pay off three big bets beat you.', { hand: handName }));
+  return {
+    module: 'spr',
+    difficulty,
+    scenario: { ...dealt, pot, effectiveStack: stack },
+    question: t('The pot is {pot} on the flop and the effective stack is {stack}. You hold {hand}. Are you playing for all the chips?',
+      { pot, stack, hand: handName }),
+    options,
+    answer,
+    explanation: `${t('SPR = {stack} ÷ {pot} = {ratio}.', { stack, pot, ratio: ratio.toFixed(1) })} ${why}`,
+    xp: 14 + difficulty * 3,
+  };
+}

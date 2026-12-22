@@ -75,6 +75,14 @@ arrived: the flush, the straight, both or neither. The answer says how that
 splits the caller's range: a missed draw has no showdown value, so it bluffs
 or gives up, and a river that completes both is the worst there is for one pair.
 
+**Are you playing for all the chips?** Stack Depth asks the question the
+stack-to-pot ratio is for, not only the ratio itself: the pot, the stack and
+your hand (top pair with a good kicker, an overpair, or a set or two pair), and
+whether to play for every chip or keep the pot small. Graded the way the lesson
+puts it: at an SPR of 3 or less everything is committed, at a medium SPR an
+overpair or better is, and deep only a set or two pair is. Ratios on the edge
+between two depths are not asked.
+
 ### 🃏 A real table
 
 Six seats, three variants, and a full betting engine — blinds and antes,
@@ -268,6 +276,10 @@ rest of the interface: the captain's cap, the spyglass in three sections, the
 pearl in its open oyster, the cutlass with its knuckle bow, the gold nugget,
 the gator's tooth on its string, the spur and its rowel, the felling axe, the
 crystals of ore, the spread eagle, the sextant and the skull.
+
+The river chart's woods are drawn in the room's greens, each pine in two tiers
+on a trunk and each broadleaf on its own stem. They are stamped many times over
+from one drawing each, and they used to come out black.
 
 Every owner will also play you heads-up for the table, once the city's lessons
 and hands are done: two hundred chips each, the blinds rising every eight

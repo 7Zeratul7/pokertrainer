@@ -42,6 +42,7 @@ const modules = [
   './texture.test.js',
   './turnCard.test.js',
   './riverCard.test.js',
+  './commit.test.js',
   './coach.test.js',
   './handShape.test.js',
   './lessonTable.test.js',
