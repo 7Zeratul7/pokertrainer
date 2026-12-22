@@ -7072,4 +7072,16 @@ export const NL = {
   "{river} completes the flush and a straight at once: the worst river there is for one pair. Almost every draw the caller had has got there; check, and fold to a big bet without a strong hand.": "{river} maakt de flush en een straight tegelijk af: de slechtste river die er is voor één paar. Bijna elke draw van de caller is binnen; check, en fold op een grote bet zonder sterke hand.",
   "{river} brings no third suited card and no straight: every draw missed. Missed draws have no showdown value, so they bluff or give up. Your medium pair is good more often now, and a caller's sudden big bet is often a missed draw.": "{river} brengt geen derde kaart van een kleur en geen straight: elke draw miste. Gemiste draws hebben geen showdownwaarde, dus ze bluffen of geven op. Je middelste paar is nu vaker goed, en een plotselinge grote bet van een caller is vaak een gemiste draw.",
   "The turn left a flush draw and a straight draw on {board}. The river is {river}. Which draws got there?": "De turn liet een flushdraw en een straightdraw open op {board}. De river is {river}. Welke draws kwamen binnen?",
+  // ---- committed or not (trainers/postflop.js commitDrill) ----
+  "Play for all the chips: you are committed": "Speel om alle fiches: je bent gecommit",
+  "Keep the pot small: this hand is not enough at this depth": "Houd de pot klein: deze hand is niet genoeg op deze diepte",
+  "top pair with a good kicker": "top pair met een goede kicker",
+  "an overpair": "een overpair",
+  "a set or two pair": "een set of two pair",
+  "With an SPR of 3 or less, {hand} is committed: there is barely a pot-sized bet left behind, and folding it later would waste what is already in.": "Met een SPR van 3 of minder is {hand} gecommit: er staat amper een potgrote bet meer achter, en later folden verspilt wat er al in zit.",
+  "A medium SPR asks for an overpair or better to play a big pot, and {hand} is that. Build the pot so the chips go in by the river.": "Een middelgrote SPR vraagt een overpair of beter om een grote pot te spelen, en {hand} is dat. Bouw de pot op zodat de fiches er op de river in gaan.",
+  "A medium SPR asks for an overpair or better to play a big pot. Top pair is a good hand here, but not one to stack off with: bet for value and keep the pot in check.": "Een middelgrote SPR vraagt een overpair of beter om een grote pot te spelen. Top pair is hier een goede hand, maar niet een om je stack mee kwijt te raken: bet voor value en houd de pot in toom.",
+  "A deep SPR means one pair is just one pair, but {hand} is more than that. Build the pot: this is the hand deep stacks are for.": "Bij een diepe SPR is één paar gewoon één paar, maar {hand} is meer dan dat. Bouw de pot op: voor deze hand zijn diepe stacks er.",
+  "A deep SPR means one pair is just one pair, and {hand} is one pair. Keep the pot small unless you improve: the hands that pay off three big bets beat you.": "Bij een diepe SPR is één paar gewoon één paar, en {hand} is één paar. Houd de pot klein tenzij je verbetert: de handen die drie grote bets betalen, verslaan jou.",
+  "The pot is {pot} on the flop and the effective stack is {stack}. You hold {hand}. Are you playing for all the chips?": "De pot is {pot} op de flop en de effectieve stack is {stack}. Je hebt {hand}. Speel je om alle fiches?",
 };

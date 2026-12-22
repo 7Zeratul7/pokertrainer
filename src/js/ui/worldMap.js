@@ -318,17 +318,28 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
  * Both are two tones of the room's green and a shadow on the ground.
  */
 function treeSymbol(id, kind, r) {
-  const shade = `<ellipse class="tree-shade" cx="${f1(r * 0.35)}" cy="${f1(r * 0.9)}" rx="${f1(r * 0.9)}" ry="${f1(r * 0.35)}"/>`;
+  // The trees are drawn many times over through <use>, and a <use> copy sits
+  // in its own shadow tree, where `.world-art .tree-crown` in the stylesheet
+  // never reaches: they came out black. Inline fills that read the room's
+  // colours do reach, because custom properties inherit into the copy.
+  const SHADE = 'fill="black" fill-opacity="0.22"';
+  const CROWN = 'style="fill: var(--map-tree)"';
+  const LIT = 'style="fill: var(--map-tree-hi)"';
+  const shade = `<ellipse ${SHADE} cx="${f1(r * 0.35)}" cy="${f1(r * 0.9)}" rx="${f1(r * 0.9)}" ry="${f1(r * 0.35)}"/>`;
   if (kind === 'pine') {
     const h = r * 2.6;
     const w = r * 1.5;
+    // Two tiers, so a pine reads as a fir and not as a tent.
+    const tier = (top, base, half) => `M0 ${f1(top)}L${f1(half)} ${f1(base)}H${f1(-half)}Z`;
     return `<g id="${id}">${shade}`
-      + `<path class="tree-lit" d="M0 ${f1(-h * 0.75)}L${f1(w / 2)} ${f1(h * 0.25)}H${f1(-w / 2)}Z"/>`
-      + `<path class="tree-crown" d="M0 ${f1(-h * 0.75)}L${f1(w / 2)} ${f1(h * 0.25)}H0Z"/></g>`;
+      + `<path ${LIT} d="${tier(-h * 0.75, h * 0.25, w / 2)}${tier(-h * 0.95, -h * 0.2, w * 0.36)}"/>`
+      + `<path ${CROWN} d="M0 ${f1(-h * 0.75)}L${f1(w / 2)} ${f1(h * 0.25)}H0ZM0 ${f1(-h * 0.95)}L${f1(w * 0.36)} ${f1(-h * 0.2)}H0Z"/>`
+      + `<path ${CROWN} d="M-0.6 ${f1(h * 0.25)}h1.2v${f1(r * 0.5)}h-1.2z"/></g>`;
   }
   return `<g id="${id}">${shade}`
-    + `<circle class="tree-lit" r="${f1(r)}"/>`
-    + `<path class="tree-crown" d="M0 ${f1(-r)}A${f1(r)} ${f1(r)} 0 0 1 0 ${f1(r)}A${f1(r * 0.62)} ${f1(r)} 0 0 0 0 ${f1(-r)}Z"/></g>`;
+    + `<path ${CROWN} d="M-0.7 ${f1(r * 0.6)}h1.4v${f1(r * 0.7)}h-1.4z"/>`
+    + `<circle ${LIT} r="${f1(r)}"/>`
+    + `<path ${CROWN} d="M0 ${f1(-r)}A${f1(r)} ${f1(r)} 0 0 1 0 ${f1(r)}A${f1(r * 0.62)} ${f1(r)} 0 0 0 0 ${f1(-r)}Z"/></g>`;
 }
 
 const TREE_SYMBOLS = ['broad', 'pine'].flatMap((kind) => [['s', 5], ['m', 6.3], ['l', 7.5]]
