@@ -354,6 +354,55 @@ function labels() {
     + `<textPath href="#wm-name-${n.id}" xlink:href="#wm-name-${n.id}" startOffset="50%" text-anchor="middle">${esc(t(n.text).toUpperCase())}</textPath></text>`).join('');
 }
 
+/**
+ * One mountain, drawn the way an old chart draws one: a broken silhouette
+ * with a shoulder on each side, the far face in shade with a crisp ridge line
+ * down the middle, hatching on the shaded side, and snow only on the tall
+ * ones, ragged where it melts. `rnd` is the chart's seeded random, so the
+ * same mountain comes out the same every time.
+ */
+function mountainArt(x, y, w, h, peak, rnd) {
+  const P = (px, py) => `${f1(px)} ${f1(py)}`;
+  const j = (k) => (rnd() - 0.5) * k;
+  const top = [peak, y - h];
+  // Left side: base, a shoulder, a notch, the top. Right side mirrored.
+  const left = [
+    [x - w / 2, y],
+    [x - w * 0.36 + j(3), y - h * 0.3 + j(3)],
+    [peak - w * 0.22 + j(2), y - h * 0.58 + j(3)],
+    [peak - w * 0.12, y - h * 0.62 + j(2)],
+    [peak - w * 0.06, y - h * 0.86 + j(2)],
+  ];
+  const right = [
+    [peak + w * 0.08, y - h * 0.84 + j(2)],
+    [peak + w * 0.14, y - h * 0.7 + j(2)],
+    [peak + w * 0.25 + j(2), y - h * 0.5 + j(3)],
+    [x + w * 0.38 + j(3), y - h * 0.22 + j(3)],
+    [x + w / 2, y],
+  ];
+  const outline = `M${[...left, top, ...right].map(([a, b]) => P(a, b)).join('L')}Z`;
+  // The shaded face: from the top down the ridge to the foot, and back up the right side.
+  const ridge = [top, [peak + w * 0.03, y - h * 0.6], [peak - w * 0.02, y - h * 0.32], [peak + w * 0.06, y]];
+  const shade = `M${[...ridge, ...right.slice().reverse()].map(([a, b]) => P(a, b)).join('L')}Z`;
+  // A few hatch strokes down the shade, shorter towards the foot.
+  const hatch = [];
+  for (let k = 1; k <= 3; k++) {
+    const f = k / 4.2;
+    const hx = peak + w * (0.08 + f * 0.3);
+    const hy = y - h * (0.7 - f * 0.55);
+    hatch.push(`M${P(hx, hy)}l${f1(w * 0.05)} ${f1(h * (0.16 - f * 0.05))}`);
+  }
+  let snow = '';
+  if (h > 44) {
+    const sy = y - h * 0.72;
+    snow = `<path class="hill-snow" d="M${P(...top)}L${P(peak - w * 0.08, y - h * 0.8)}L${P(peak - w * 0.05, sy + h * 0.02)}`
+      + `L${P(peak - w * 0.01, sy - h * 0.04)}L${P(peak + w * 0.04, sy + h * 0.03)}L${P(peak + w * 0.1, y - h * 0.79)}Z"/>`;
+  }
+  return `<path class="hill" d="${outline}"/><path class="hill-shade" d="${shade}"/>`
+    + `<path class="hill-hatch" d="${hatch.join('')}"/>`
+    + `<path class="hill-ridge" d="M${ridge.slice(0, 3).map(([a, b]) => P(a, b)).join('L')}"/>${snow}`;
+}
+
 /* ------------------------------------------------------------------ *
  * Scenery
  * ------------------------------------------------------------------ */
@@ -602,12 +651,7 @@ function scenery() {
       const w = (30 + rnd() * 18) * big;
       const h = (34 + rnd() * 20) * big;
       const peak = x + (rnd() - 0.5) * w * 0.2;
-      const left = `${f1(x - w / 2)} ${f1(y)}`;
-      const right = `${f1(x + w / 2)} ${f1(y)}`;
-      const top = `${f1(peak)} ${f1(y - h)}`;
-      hills.push({ y, art: `<path class="hill" d="M${left}L${f1(peak - w * 0.18)} ${f1(y - h * 0.62)}L${top}L${f1(peak + w * 0.2)} ${f1(y - h * 0.58)}L${right}Z"/>`
-        + `<path class="hill-shade" d="M${top}L${f1(peak + w * 0.2)} ${f1(y - h * 0.58)}L${right}L${f1(peak + w * 0.05)} ${f1(y)}Z"/>`
-        + `<path class="hill-snow" d="M${top}L${f1(peak - w * 0.12)} ${f1(y - h * 0.74)}L${f1(peak - w * 0.03)} ${f1(y - h * 0.7)}L${f1(peak + w * 0.05)} ${f1(y - h * 0.78)}L${f1(peak + w * 0.13)} ${f1(y - h * 0.72)}Z"/>` });
+      hills.push({ y, art: mountainArt(x, y, w, h, peak, rnd) });
     }
   }
   hills.sort((a, b) => a.y - b.y);

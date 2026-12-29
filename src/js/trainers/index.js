@@ -17,7 +17,7 @@ import {
   cbetDrill, textureDrill, turnCardDrill, riverCardDrill, mdfDrill, bluffMathDrill, balanceDrill, bluffCatchDrill, rangeReadDrill, sprDrill, commitDrill,
 } from './postflop.js';
 import {
-  exploitDrill, icmDrill, bankrollDrill, varianceDrill, rakeDrill,
+  exploitDrill, icmDrill, icmWorthDrill, bankrollDrill, varianceDrill, rakeDrill,
   gameSelectionDrill, winRateDrill,
 } from './advanced.js';
 import { valueDrill, streetsDrill, threebetDrill, multiwayDrill, shoveDrill, callShoveDrill } from './gulf.js';
@@ -36,7 +36,7 @@ const GENERATORS = {
   bluffing: [bluffMathDrill, balanceDrill],
   spr: [sprDrill, commitDrill],
   exploit: [bluffCatchDrill, exploitDrill, rangeReadDrill],
-  icm: [icmDrill],
+  icm: [icmDrill, icmWorthDrill],
   bankroll: [bankrollDrill, varianceDrill, rakeDrill, gameSelectionDrill, winRateDrill],
   // The Gulf.
   value: [valueDrill],
