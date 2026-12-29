@@ -3323,6 +3323,9 @@ button.hand-pick.is-button:hover { border-color: var(--brass-lo); box-shadow: 0 
 .world-art .hill { fill: var(--map-land-2); stroke: var(--map-ink-dim); stroke-width: 0.8; stroke-opacity: 0.35; stroke-linejoin: round; }
 .world-art .hill-shade { fill: rgba(0, 0, 0, 0.22); }
 .world-art .hill-snow { fill: rgba(255, 255, 255, 0.3); }
+.world-art .hill-hatch, .world-art .hill-ridge { fill: none; stroke: var(--map-ink-dim); stroke-linecap: round; stroke-linejoin: round; }
+.world-art .hill-hatch { stroke-width: 0.9; opacity: 0.4; }
+.world-art .hill-ridge { stroke-width: 0.8; opacity: 0.35; }
 .world-art .tree-shade { fill: rgba(0, 0, 0, 0.26); }
 .world-art .tree-crown { fill: var(--map-tree); }
 .world-art .tree-lit { fill: var(--map-tree-hi); }

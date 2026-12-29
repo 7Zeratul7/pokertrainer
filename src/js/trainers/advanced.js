@@ -219,6 +219,60 @@ export function icmDrill(rng, difficulty = 6) {
   };
 }
 
+/**
+ * What is your stack worth in prize money? The step before every ICM
+ * decision: chips are not money once there are pay jumps. A short stack is
+ * worth more than its share of the chips, a big one less, because first place
+ * pays only so much more than third. The share of the chips is offered as an
+ * answer, because it is the mistake the chapter is about.
+ */
+export function icmWorthDrill(rng, difficulty = 6) {
+  const payouts = [500, 300, 200];
+  const pool = payouts.reduce((a, b) => a + b, 0);
+  return attempt(() => {
+    const stacks = [0, 0, 0].map(() => (4 + randInt(rng, 40)) * 250);
+    const total = stacks.reduce((a, b) => a + b, 0);
+    const worth = Math.round(icmEquity(stacks, payouts)[0]);
+    const chipShare = Math.round((stacks[0] / total) * pool);
+    // Only stacks where the gap is big enough to see.
+    if (Math.abs(worth - chipShare) < 40) return null;
+    const round10 = (x) => Math.round(x / 10) * 10;
+    const right = round10(worth);
+    const chips = round10(chipShare);
+    if (Math.abs(right - chips) < 30) return null;
+    const wrong = new Set([chips]);
+    const away = right > chips ? 1 : -1;
+    wrong.add(round10(right + away * (60 + randInt(rng, 4) * 10)));
+    wrong.add(round10((right + chips) / 2 + (rng() < 0.5 ? 15 : -15)));
+    for (const w of [...wrong]) if (Math.abs(w - right) < 20 || w <= 0 || w >= pool) wrong.delete(w);
+    if (wrong.size < 2) return null;
+    const { options, answer } = buildChoices(rng, String(right), [...wrong].map(String), { sorted: true });
+    const share = stacks[0] / total;
+    const short = right > chips;
+    return {
+      module: 'icm',
+      difficulty,
+      scenario: {
+        stacks: [
+          { label: t('You'), chips: stacks[0] },
+          { label: t('Second player'), chips: stacks[1] },
+          { label: t('Third player'), chips: stacks[2] },
+        ],
+        payouts,
+      },
+      question: t('Three players left, and the prizes are {payouts}. You have {mine} of the {total} chips. '
+        + 'About how much prize money is your stack worth?', { payouts: payouts.join(' / '), mine: stacks[0], total }),
+      options,
+      answer,
+      explanation: `${t('You hold {share} of the chips, which would be {chips} of the {pool} if chips were money. '
+        + 'They are not: by ICM your stack is worth about {worth}.', { share: pct(share), chips, pool, worth: right })} ${short
+        ? t('A short stack is worth more than its chips, because it is still sure of something: third place pays {third} however few chips it holds. That is why a short stack can wait, and why a big stack can push it around.', { third: payouts[2] })
+        : t('A big stack is worth less than its chips, because winning pays only {first}, not the whole pool. Every chip it adds is worth less than the last, which is why a big stack should not risk its lead against another big stack.', { first: payouts[0] })}`,
+      xp: 22 + difficulty * 3,
+    };
+  }, 200);
+}
+
 /** Bankroll management: can you sit in this game? */
 export function bankrollDrill(rng, difficulty = 3) {
   // Draw above the bottom rung, so that "move down" is always real advice.

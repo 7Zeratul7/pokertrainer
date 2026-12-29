@@ -83,6 +83,13 @@ puts it: at an SPR of 3 or less everything is committed, at a medium SPR an
 overpair or better is, and deep only a set or two pair is. Ratios on the edge
 between two depths are not asked.
 
+**What is your stack worth?** ICM also asks the step before every bubble
+decision: three players left, the prizes and the stacks, and what your stack
+is worth in prize money. The plain share of the chips is always one of the
+answers, because it is the mistake: a short stack is worth more than its
+chips, since third place pays however few it holds, and a big stack less,
+since first place pays only so much more.
+
 ### 🃏 A real table
 
 Six seats, three variants, and a full betting engine — blinds and antes,
@@ -280,6 +287,10 @@ crystals of ore, the spread eagle, the sextant and the skull.
 The river chart's woods are drawn in the room's greens, each pine in two tiers
 on a trunk and each broadleaf on its own stem. They are stamped many times over
 from one drawing each, and they used to come out black.
+
+Its mountains are drawn like an old chart's: a broken skyline with a shoulder
+on each side, the far face in shade along a ridge line, a little hatching, and
+snow only on the tall peaks.
 
 Every owner will also play you heads-up for the table, once the city's lessons
 and hands are done: two hundred chips each, the blinds rising every eight
